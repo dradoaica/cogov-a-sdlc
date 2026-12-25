@@ -82,7 +82,8 @@ If you are unsure of the tier, use the higher one. The reviewer confirms or corr
 - [ ] AI assistance, if any, is disclosed.
 
 The maintainer updates [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md) when releasing; do not change them in
-your PR.
+your PR. After the release commit is on `main` and `govern-check` is green, the maintainer tags it
+(`git tag -a vX.Y.Z -m vX.Y.Z`, matching `VERSION`) and pushes the tag, so adopters can pin and compare versions.
 
 ## Reporting Security Issues
 

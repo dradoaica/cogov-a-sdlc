@@ -3,6 +3,22 @@
 Notable changes per version. The current version is in [`VERSION`](VERSION). Versions before 1.1.7 are reconstructed
 from the commit history.
 
+## 1.2.3 – 2026-12-25
+
+- Checker: new GOV-12 (a story past `Draft` cannot depend on an ADR that is not `Accepted`); GOV-03 now finds artifacts
+  in subfolders; GOV-06 requires a filled-in `Sources` section; GOV-07 rejects placeholder and `[bot]` approvers.
+  Existing repositories may see new findings.
+- Claude Code: a `.claude/agents` symlink to `.agents/agents` loads each persona as a subagent. Persona files gained
+  front matter with a default model, effort, and tool limits; the independent reviewer is read-only.
+- Agent identity: agent-produced MRs/PRs come from an account that is not the approver's, with a solo-maintainer
+  fallback. Agents never approve or merge through a human's account.
+- Model assignment: minimum effort per kind of work, model classes with Anthropic and OpenAI examples, a vendor-neutral
+  `model-class` in each persona, and a preference for reviewing with a different model.
+- CI: `.github/workflows/govern-check.yml` runs the checker and its tests. The release steps now include a tag.
+- Fixes: subagents hand off uncommitted changes in their worktree; the allowlist covers `git fetch`, read-only MR/PR
+  queries, and subagents; the decision tree covers user stories and threat models; threat models and problem records
+  have an owning persona.
+
 ## 1.2.2 – 2026-11-07
 
 - `ub-mode` skill: updated to upstream `3da62bf`, which adds an MIT license (the skill text is unchanged); the
