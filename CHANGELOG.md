@@ -3,6 +3,63 @@
 Notable changes per version. The current version is in [`VERSION`](VERSION). Versions before 1.1.7 are reconstructed
 from the commit history.
 
+## 1.3.0 – 2026-12-29
+
+Slimmer text, fewer files, and safer parallel work. Rule changes are listed under **Added** and **Changed rules**; the
+shortened text is not meant to change any gate.
+
+Removed (keep your copy if you use it):
+
+- Adapters for tools that are retired or being retired: `.amazonq/` (Amazon Q Developer IDE plugins end 2027-04-30; use
+  the Kiro adapter) and `.cody/` (ends 2027-01-31). Roo Code, shut down 2026-05-15, is no longer listed.
+- Adapters that no known tool reads: `.zed/rules.md`, `.openai/`, `.ai/`, and `.agent/`.
+- Adapters replaced by the root `AGENTS.md`, which these tools now read: `.windsurfrules`, `.clinerules`, and
+  `.junie/guidelines.md`. Update the tool if it does not pick up `AGENTS.md`.
+- `CONVENTIONS.md`: Aider never loaded it by default; use `aider --read .agents/AGENTS.md`.
+- The empty `application-*/` subfolders. Create one when you write a standard for it; a missing folder means the same as
+  an empty one did.
+- The `ponytail-gain` and `ponytail-help` skills.
+- `adr-template-bare.md` and `adr-template-bare-minimal.md`; use `adr-template.md` or `adr-template-minimal.md`.
+- `.gemini/GEMINI.md`: the root `GEMINI.md` now imports `.agents/AGENTS.md` directly.
+- The six identical `.editorconfig` files in `docs/*/`, replaced by one `docs/.editorconfig`.
+
+Added:
+
+- `GEMINI.md` also covers Antigravity, which replaces Gemini CLI for individual users.
+- `.agents/protocols/vendor-adapters.md`: prefer the root `AGENTS.md` over a new vendor file, and remove an adapter when
+  its tool is retired.
+- Checker: GOV-07 also rejects common model names as approvers (e.g., `claude-opus`), and the new GOV-13 prints a note
+  when a dependency file changed. Existing repositories may see new GOV-07 findings.
+- Parallel agents: the orchestrator reserves identifiers before dispatch, and the dispatch spec gains **Reserved
+  identifiers** and a **base** for the worktree. Only the orchestrator marks a handoff `Validated`.
+- `.agents/protocols/governance-artifacts.md`: how changes to the framework itself are authorized in this repository (an
+  accepted issue replaces the decision record or story).
+
+Changed rules:
+
+- Review-load limit: linked artifacts for one story or change, surfaced together, count as one item.
+- Problem records: a rule, skill, or persona change is required when the root cause shows a governance gap; otherwise
+  the record says why none applies. The concept page now matches `.agents/AGENTS.md`.
+
+Split, so each agent reads only what its work needs (text moved, rules unchanged):
+
+- `.agents/protocols/artifact-coordination.md` (from `multi-human-collaboration.md`): identifiers, search before
+  drafting, decision scope, reconciliation, and merge conflicts.
+- `.agents/protocols/orchestrator-duties.md` (from `multi-agent-orchestration.md`): orchestrator responsibilities and
+  model assignment.
+- `scripts/README.md` (from Rule 02): the list of `GOV` checks.
+- Rule files no longer have a `Sources` section, and `.agents/tools/README.md` is merged into `allowed-tools.md`.
+
+Shortened:
+
+- Leaner always-loaded contract: `.agents/AGENTS.md` is 15% smaller (words). The precedence rules, the "agents draft,
+  humans approve" rule, and the decision-record triggers are each stated once.
+- Execution isolation is defined in Rule 01, and the pre-MR checks in `.agents/protocols/pre-mr-gate.md`; the
+  orchestration protocol summarizes and links to them instead of repeating them.
+- Shorter rationales in Rules 00, 01, 02, and 10, and shorter SSDLC, AgentEx, and ADR concept pages.
+- `.agents/protocols/maintainability.md`: "EvoScore thinking" is now "Long-term check", and all its questions are
+  phrased so that "no" is the warning answer.
+
 ## 1.2.3 – 2026-12-25
 
 - Checker: new GOV-12 (a story past `Draft` cannot depend on an ADR that is not `Accepted`); GOV-03 now finds artifacts

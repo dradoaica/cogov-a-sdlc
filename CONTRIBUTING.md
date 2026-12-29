@@ -38,7 +38,9 @@ common contributions to what we expect:
 | Template changes under `docs/` (front matter keys, sections, statuses) | Open an issue; check every protocol and README that references the changed keys                     | Tier 1       |
 | Concept pages under `.agents/concepts/`                                | Cite the external standard (OWASP, NIST, TOGAF, ITIL, etc.) you are summarizing                     | Tier 2       |
 
-If you are unsure of the tier, use the higher one. The reviewer confirms or corrects it.
+If you are unsure of the tier, use the higher one. The reviewer confirms or corrects it. For Tier 1 and Tier 2 changes
+to the framework, an issue the maintainer accepted replaces the decision record or story (see
+`.agents/protocols/governance-artifacts.md` → Changes to the framework itself).
 
 ## Contribution Principles
 
