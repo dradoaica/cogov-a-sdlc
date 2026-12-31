@@ -3,6 +3,12 @@
 Notable changes per version. The current version is in [`VERSION`](VERSION). Versions before 1.1.7 are reconstructed
 from the commit history.
 
+## 1.4.1 – 2026-12-31
+
+Fixed:
+
+- A checker test failed where Git has no user name and email, as on CI runners. If you installed 1.4.0, upgrade.
+
 ## 1.4.0 – 2026-12-31
 
 A shorter contract that loads by itself, guardrails for five agent tools, an installer, and a stricter checker.

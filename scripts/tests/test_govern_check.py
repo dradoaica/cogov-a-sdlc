@@ -421,7 +421,8 @@ class BaseComparisonTest(Fixture):
                  "base")
 
     def git(self, *args: str) -> None:
-        subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True)
+        identity = ("-c", "user.name=t", "-c", "user.email=t@example.invalid")  # CI runners have none
+        subprocess.run(["git", "-C", str(self.root), *identity, *args], check=True, capture_output=True)
 
     def test_gov10_body_of_accepted_record_changed(self) -> None:
         self.edit(ADR_PATH, 'Chosen option: "X".', 'Chosen option: "Y".')
