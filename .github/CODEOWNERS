@@ -1,0 +1,15 @@
+# Required human reviewers for governance and enforcement paths.
+# Adopters: replace @dradoaica with your repository's owning human handles/teams.
+# Note: CODEOWNERS enforces approval only when branch protection enables "Require review from Code Owners".
+
+/.agents/ @dradoaica
+/docs/ @dradoaica
+/scripts/ @dradoaica
+/evals/ @dradoaica
+/.github/ @dradoaica
+/AGENTS.md @dradoaica
+/GEMINI.md @dradoaica
+/.claude/ @dradoaica
+/.cursor/ @dradoaica
+/.kiro/ @dradoaica
+/.grok/ @dradoaica

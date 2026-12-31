@@ -77,15 +77,20 @@ to the framework, an issue the maintainer accepted replaces the decision record 
 - [ ] No statement contradicts `.agents/AGENTS.md`, `.agents/protocols/`, or `.agents/rules/`.
 - [ ] Cross-references are updated: the directory maps in `README.md` and `.agents/AGENTS.md`, the adapter table in
   `.agents/protocols/vendor-adapters.md`, and folder READMEs.
+- [ ] Adapter support claims name the client/feature, cite vendor documentation and the date checked, and mark
+  unverified behavior.
 - [ ] Relative links resolve.
 - [ ] `python3 -I scripts/govern_check.py --base origin/main` and `python3 -I -m unittest discover -s scripts/tests`
   pass, or each finding is explained in the PR.
+- [ ] For a change to a gate or the core contract: `python3 -I evals/run.py <tool>` was run on at least one tool, and
+  the result is in the PR (`evals/README.md`).
 - [ ] Imported assets have a provenance entry (source, version, license, date imported).
 - [ ] AI assistance, if any, is disclosed.
 
 The maintainer updates [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md) when releasing; do not change them in
-your PR. After the release commit is on `main` and `govern-check` is green, the maintainer tags it
-(`git tag -a vX.Y.Z -m vX.Y.Z`, matching `VERSION`) and pushes the tag, so adopters can pin and compare versions.
+your PR. Before a release, the maintainer runs the behaviour tests on each tool they have. After the release commit is
+on `main` and `govern-check` is green, the maintainer tags it (`git tag -a vX.Y.Z -m vX.Y.Z`, matching `VERSION`) and
+pushes the tag, so adopters can pin and compare versions.
 
 ## Reporting Security Issues
 

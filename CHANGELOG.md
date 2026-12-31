@@ -3,6 +3,40 @@
 Notable changes per version. The current version is in [`VERSION`](VERSION). Versions before 1.1.7 are reconstructed
 from the commit history.
 
+## 1.4.0 – 2026-12-31
+
+A shorter contract that loads by itself, guardrails for five agent tools, an installer, and a stricter checker.
+
+**When you upgrade:** the checker may report new findings (GOV-07, GOV-11, GOV-14), and on Windows you need
+`core.symlinks` enabled.
+
+Added:
+
+- `scripts/install.py` installs or upgrades the framework in another repository and never overwrites your changes.
+- `.agents/protocols/emergency-change.md`: a human may defer some gates during a live incident, for up to 2 working
+  days.
+- `docs/runbooks/`, and a **Test plan** section in the user story template that the Definition of Ready requires.
+- `evals/`: eleven behaviour tests that run a real agent against the contract.
+- Hooks for Claude Code, Cursor, Grok Build, Kiro, and Antigravity that share `scripts/agent_hook.py`. Depending on the
+  tool, they block approving or merging a PR and return checker findings. They are not a security boundary.
+- Adapters: Kiro persona wrappers, a read-only reviewer and Bugbot rules for Cursor, and permission rules for Claude
+  Code and Grok Build. The Cursor and Grok files follow the vendor documentation and have not been run.
+- A pull request template, `CODEOWNERS`, and Gemini examples for each model class.
+
+Changed:
+
+- The root `AGENTS.md` is now a symlink to `.agents/AGENTS.md`, not a pointer to it. The contract is 25% shorter; the
+  decision-record workflow moved to `.agents/protocols/governance-artifacts.md`.
+- GOV-14 (new): an approved artifact may not contain template text such as `{Testable criterion}`. Decision and change
+  records that were already approved are exempt.
+- GOV-07: if `.agents/approvers` exists, only the handles in it may approve.
+- GOV-11: provenance rows name each skill exactly, without wildcards.
+- Adapter claims must cite vendor documentation and the date checked, and mark what is unverified.
+
+Fixed:
+
+- Antigravity did not load the contract by itself, and Kiro loaded it twice.
+
 ## 1.3.0 – 2026-12-29
 
 Slimmer text, fewer files, and safer parallel work. Rule changes are listed under **Added** and **Changed rules**; the
