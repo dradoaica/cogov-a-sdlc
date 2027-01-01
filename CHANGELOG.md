@@ -3,6 +3,30 @@
 Notable changes per version. The current version is in [`VERSION`](VERSION). Versions before 1.1.7 are reconstructed
 from the commit history.
 
+## 1.4.2 – 2027-01-01
+
+**When you upgrade:** the checker may report new findings (GOV-07, GOV-10).
+
+Added:
+
+- `.agents/AGENTS.md` lists a trigger for each rule, so every tool finds them.
+- Grok Build runs the governance check at the end of a turn. This has not been tested in a live session.
+- `evals/run.py --baseline` runs the behaviour tests without the contract. Results are in `evals/README.md`.
+
+Changed:
+
+- GOV-10: an approved decision or change record may not go back to an unapproved status.
+- GOV-07 rejects more model and agent names, and GOV-13 notes more dependency files.
+- The guard hook also blocks approving and completing pull requests with the Azure DevOps CLI.
+
+Fixed:
+
+- The hooks did not notice a rewritten `Accepted` record, or artifacts the agent had already committed.
+
+Removed:
+
+- `.grok/skills`: Grok Build finds `.agents/skills/` itself.
+
 ## 1.4.1 – 2026-12-31
 
 Fixed:

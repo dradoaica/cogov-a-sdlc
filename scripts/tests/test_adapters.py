@@ -29,6 +29,13 @@ class PersonaTest(unittest.TestCase):
                 self.assertEqual(front["tools"], "Read, Grep, Glob")
 
 
+class RulesTest(unittest.TestCase):
+    def test_every_rule_has_a_trigger_in_the_contract(self) -> None:
+        contract = (REPO / ".agents/AGENTS.md").read_text(encoding="utf-8")
+        for path in (REPO / ".agents/rules").glob("[0-9]*.md"):
+            self.assertRegex(contract, rf"(?m)^\| .+ \| `\.agents/rules/{re.escape(path.name)}` \|$")
+
+
 class AdapterLinkTest(unittest.TestCase):
     def test_local_links_in_agent_adapters_resolve(self) -> None:
         docs = (

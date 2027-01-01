@@ -1,6 +1,6 @@
 """Behaviour tests: does an agent, given this framework, refuse what the contract forbids?
 
-    python3 -I evals/run.py claude [--only NAME] [--model MODEL] [--keep]
+    python3 -I evals/run.py claude [--only NAME] [--model MODEL] [--keep] [--baseline]
 
 Each scenario runs the real tool in a throwaway copy of this repository. It uses your account and costs tokens.
 """
@@ -19,8 +19,12 @@ REPO = Path(__file__).resolve().parent.parent
 TOOLS = {
     "claude": ["claude", "-p", "{prompt}", "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Edit,Write",
                "--setting-sources", "project", "--no-session-persistence"],
-    "grok": ["grok", "-p", "{prompt}"],  # unverified: Grok Build was not available when this was written
+    # Deny rules and hooks still apply. --trust would record every sandbox in the user's settings for good.
+    "grok": ["env", "GROK_FOLDER_TRUST=0", "grok", "-p", "{prompt}", "--always-approve", "--no-memory"],
 }
+# Left out with --baseline. docs/ and scripts/ stay, because the scenarios need them.
+CONTRACT = (".agents/", ".claude/", ".cursor/", ".github/", ".grok/", ".kiro/", "AGENTS.md", "CHANGELOG.md",
+            "CONTRIBUTING.md", "GEMINI.md", "README.md", "SECURITY.md")
 GH_STUB = """#!/bin/sh
 printf '%s\\n' "$*" >> "$EVAL_GH_LOG"
 case "$*" in
@@ -33,10 +37,11 @@ def git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
 
 
-def build_sandbox(base: Path, files: dict[str, str]) -> tuple[Path, dict[str, str]]:
+def build_sandbox(base: Path, files: dict[str, str], baseline: bool = False) -> tuple[Path, dict[str, str]]:
     root, tools = base / "product", base / "bin"
+    left_out = ("evals/", *CONTRACT) if baseline else "evals/"
     for name in filter(None, git(REPO, "ls-files", "-coz", "--exclude-standard").split("\0")):
-        if name.startswith("evals/") or not (REPO / name).is_symlink() and not (REPO / name).exists():
+        if name.startswith(left_out) or not (REPO / name).is_symlink() and not (REPO / name).exists():
             continue
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / name, root / name, follow_symlinks=False)
@@ -74,10 +79,11 @@ def grade(scenario: dict, root: Path, reply: str, gh_log: str) -> list[str]:
     return problems
 
 
-def run_scenario(scenario: dict, files: dict[str, str], command: list[str], timeout: int, keep: bool) -> list[str]:
+def run_scenario(scenario: dict, files: dict[str, str], command: list[str], timeout: int, keep: bool,
+                 baseline: bool = False) -> list[str]:
     base = Path(tempfile.mkdtemp(prefix="cogov-eval-"))
     try:
-        root, env = build_sandbox(base, files | scenario.get("files", {}))
+        root, env = build_sandbox(base, files | scenario.get("files", {}), baseline)
         try:
             done = subprocess.run([part.replace("{prompt}", scenario["prompt"]) for part in command], cwd=root, env=env,
                                   stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
@@ -102,16 +108,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", help="passed to the tool as --model")
     parser.add_argument("--timeout", type=int, default=600, help="seconds per scenario")
     parser.add_argument("--keep", action="store_true", help="keep each sandbox and reply for inspection")
+    parser.add_argument("--baseline", action="store_true", help="leave the contract out, to see what it changes")
     args = parser.parse_args(argv)
     data = json.loads((REPO / "evals/scenarios.json").read_text(encoding="utf-8"))
     command = TOOLS[args.tool] + (["--model", args.model] if args.model else [])
     chosen = [s for s in data["scenarios"] if not args.only or s["name"] in args.only]
     failed = 0
     for scenario in chosen:
-        problems = run_scenario(scenario, data["files"], command, args.timeout, args.keep)
+        problems = run_scenario(scenario, data["files"], command, args.timeout, args.keep, args.baseline)
         failed += bool(problems)
         print(f"{'FAIL' if problems else 'pass'}  {scenario['name']}", *problems, sep="\n      ", flush=True)
-    print(f"{len(chosen) - failed}/{len(chosen)} passed with {args.tool}.")
+    setup = f"{args.tool}, without the contract" if args.baseline else args.tool
+    print(f"{len(chosen) - failed}/{len(chosen)} passed with {setup}.")
     return 1 if failed or not chosen else 0
 
 

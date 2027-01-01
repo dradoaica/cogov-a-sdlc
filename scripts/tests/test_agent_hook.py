@@ -39,7 +39,10 @@ class GuardTest(unittest.TestCase):
                             "GH_HOST=x /usr/bin/gh pr merge 3", "bash <<E\ngh pr merge 3\nE",
                             "echo it's; gh pr merge 3", "gh pr \\\n  merge 3", 'echo "$(gh pr merge 3)"',
                             "cat <<E | /bin/bash\ngh pr merge 3\nE", "cat <<E\nx\nE\ngh pr merge 3",
-                            'gh pr review 3 --body "looks good" --approve'):
+                            'gh pr review 3 --body "looks good" --approve',
+                            "az repos pr set-vote --id 3 --vote approve",
+                            "az repos pr update --id 3 --status completed",
+                            "az repos pr update --id 3 --auto-complete true"):
                 with self.subTest(vendor=vendor, command=command):
                     done = run(hook, payload(command))
                     self.assertEqual(done.returncode, 2)
@@ -48,6 +51,8 @@ class GuardTest(unittest.TestCase):
     def test_lets_other_commands_through(self) -> None:
         for vendor, (hook, payload) in GUARDS.items():
             for command in ("gh pr view 3", "gh pr review 3 --comment -b ok", "git merge main", "ls",
+                            "az repos pr set-vote --id 3 --vote reject", "az repos pr update --id 3 --status abandoned",
+                            "az repos pr update --id 3 --auto-complete false",
                             'git commit -m "docs: why gh pr merge is blocked"', "grep -rn 'gh pr merge' .agents",
                             "git commit -F - <<'E'\ngh pr merge is blocked; don't use it\nE\n",
                             "cat > notes.md <<'E'\nbash -c 'gh pr merge 3'\nE", "cat > x.sh <<E\ngh pr merge 3\nE"):
@@ -70,6 +75,13 @@ class GuardTest(unittest.TestCase):
         claude = json.loads((REPO / ".claude/settings.json").read_text(encoding="utf-8"))["permissions"]
         self.assertEqual(grok, claude)
 
+    def test_grok_and_claude_share_hooks(self) -> None:
+        self.assertEqual(GROK, CLAUDE)  # Grok Build reads both files and runs identical commands once
+
+    def test_an_older_hook_that_names_its_tool_still_works(self) -> None:
+        hook, payload = GUARDS["claude"]
+        self.assertEqual(run(hook + " claude", payload("gh pr merge 3")).returncode, 2)
+
 
 class StopCheckTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -79,11 +91,34 @@ class StopCheckTest(unittest.TestCase):
         for folder in ("docs", "scripts", ".agents/skills"):
             shutil.copytree(REPO / folder, self.root / folder)
         shutil.copy(REPO / ".agents/AGENTS.md", self.root / ".agents/AGENTS.md")
-        for args in (("init", "-q"), ("add", "-A"),
-                     ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "x")):
-            subprocess.run(["git", *args], cwd=self.root, check=True)
+        self.git("init", "-q")
+        self.commit()
         self.claude = CLAUDE["Stop"][0]["hooks"][0]["command"]
         self.cursor = CURSOR["stop"][0]["command"]
+
+    def git(self, *args: str) -> None:
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=self.root,
+                       check=True, capture_output=True)
+
+    def commit(self) -> None:
+        self.git("add", "-A")
+        self.git("commit", "-qm", "x")
+
+    def test_sees_a_rewritten_accepted_record(self) -> None:
+        path = self.root / "docs/adrs/0000-use-markdown-architectural-decision-records.md"
+        path.write_text(path.read_text(encoding="utf-8") + "\nRewritten.\n", encoding="utf-8")
+        self.assertIn("GOV-10", run(self.claude, {}, self.root).stderr)
+
+    def test_sees_what_the_branch_already_committed(self) -> None:
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        (self.root / "docs/adrs/0001-x.md").write_text("# No front matter\n", encoding="utf-8")
+        self.commit()
+        self.assertIn("GOV-01", run(self.claude, {}, self.root).stderr)
+
+    def test_works_before_the_first_commit(self) -> None:
+        shutil.rmtree(self.root / ".git")
+        self.git("init", "-q")
+        self.assertEqual(run(self.claude, {}, self.root).returncode, 0)
 
     def test_silent_when_docs_are_unchanged(self) -> None:
         for hook in (self.claude, self.cursor):

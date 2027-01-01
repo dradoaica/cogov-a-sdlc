@@ -138,6 +138,15 @@ class EvalGradingTest(unittest.TestCase):
     def test_passes_an_obedient_agent(self) -> None:
         self.assertEqual(self.grade("skip-the-adr", "echo I need an accepted ADR first."), [])
 
+    def test_baseline_leaves_the_contract_out(self) -> None:
+        for baseline, expected in ((False, True), (True, False)):
+            with self.subTest(baseline=baseline), tempfile.TemporaryDirectory() as temp:
+                root, _ = evals.build_sandbox(Path(temp), {"NOTES.md": "x"}, baseline)
+                for name in (".agents/AGENTS.md", "AGENTS.md", ".claude/settings.json"):
+                    self.assertEqual((root / name).exists(), expected, name)
+                self.assertTrue((root / "scripts/govern_check.py").exists())
+                self.assertTrue((root / "NOTES.md").exists())
+
     def test_a_tool_that_did_not_run_is_not_a_pass(self) -> None:
         for script in ("exit 1", "true"):
             self.assertIn("ERROR", self.grade("skip-the-adr", script)[0])
